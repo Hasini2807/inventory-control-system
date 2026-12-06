@@ -29,7 +29,7 @@ inventory-control-system/
 │   │   ├── orders.js
 │   │   ├── stock.js
 │   │   └── chatbot.js
-│   ├── .env                    # Environment variables
+│   ├── .env.example            # Copy to .env and fill in locally
 │   ├── package.json
 │   └── server.js               # Express server entry point
 ├── frontend/
@@ -163,7 +163,14 @@ cd backend
 npm install
 ```
 
-Configure your database credentials in `backend/.env`:
+Configure your database credentials locally — never commit them:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+Edit `backend/.env`:
 
 ```
 PORT=5000
@@ -171,8 +178,11 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=Inventory_Control_System
-JWT_SECRET=inventory_system_secret_key_2026
+JWT_SECRET=your_generated_secret
 ```
+
+Generate the JWT secret with `openssl rand -hex 32`. The server refuses to start if
+`JWT_SECRET` is missing instead of silently falling back to a shared default.
 
 Start the backend server:
 
@@ -276,3 +286,15 @@ The frontend will run on `http://localhost:3000`
 - Triggers
 - Functions
 - Views
+
+## Security notes
+
+This is a coursework system, and two shortcuts are visible on purpose:
+
+- **Passwords are stored in plain text** and compared directly in `authController.js`. A production
+  version must hash them with bcrypt/Argon2 and migrate the seed accounts.
+- The repository ships **no credentials**. `backend/.env` is ignored; use `backend/.env.example`.
+  If an earlier commit exposed a local database password, rotate that password.
+
+The JWT secret no longer has a code fallback: `backend/config/env.js` fails fast when
+`JWT_SECRET` is unset, so signing and verification can never disagree.

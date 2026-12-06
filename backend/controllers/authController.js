@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
+const { jwtSecret } = require('../config/env');
 
 const login = async (req, res) => {
   try {
@@ -23,7 +24,7 @@ const login = async (req, res) => {
 
     const token = jwt.sign(
       { userId: user.User_ID, username: user.Username, role: user.Role },
-      process.env.JWT_SECRET || 'inventory_system_secret_key_2026',
+      jwtSecret,
       { expiresIn: '24h' }
     );
 
